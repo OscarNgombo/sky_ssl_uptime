@@ -1,0 +1,2263 @@
+{
+  "info": {
+    "_postman_id": "uptimeSky_COLLECTION_9313",
+    "name": "Sky World Uptime Monitoring API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for the Sky World Uptime Monitoring Backend API."
+  },
+  "item": [
+    {
+      "name": "Public Endpoints",
+      "description": "Endpoints accessible without authentication, or for initial authentication flows.",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Checks the health of the application, including database connectivity."
+          },
+          "response": [
+            {
+              "name": "Health Check Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/health",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "health"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"status\": \"UP\",\n    \"time\": \"2023-10-27T10:00:00Z\",\n    \"components\": {\n        \"db\": {\n            \"status\": \"UP\",\n            \"latency_ms\": 10\n        }\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET Captcha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"captchaId\", jsonData.captcha_id);",
+                  "console.log(\"Captcha ID: \" + pm.environment.get(\"captchaId\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/captcha?period=24h",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "captcha"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "24h",
+                  "description": "Optional: period for captcha generation (24h, 7d, 30d)"
+                }
+              ]
+            },
+            "description": "Generates a new captcha image ID and URL. The captcha ID is stored in the `captchaId` environment variable."
+          },
+          "response": [
+            {
+              "name": "Captcha Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/captcha?period=24h",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "captcha"],
+                  "query": [
+                    {
+                      "key": "period",
+                      "value": "24h"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"captcha_id\": \"some-uuid-string\",\n    \"image_url\": \"/api/captcha/image?id=some-uuid-string\",\n    \"period\": \"24h\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET Captcha Image",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/captcha/image?id={{captchaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "captcha", "image"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{captchaId}}",
+                  "description": "The captcha ID obtained from /api/captcha"
+                }
+              ]
+            },
+            "description": "Retrieves the captcha image. You will need to manually enter the captcha code into the `captchaCode` environment variable after viewing the image."
+          },
+          "response": [
+            {
+              "name": "Captcha Image Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/captcha/image?id={{captchaId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "captcha", "image"],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "{{captchaId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "image",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "image/png"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "POST Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.environment.set(\"accessToken\", jsonData.access_token);",
+                  "    pm.environment.set(\"refreshToken\", jsonData.refresh_token);",
+                  "    pm.environment.set(\"userId\", jsonData.user.user_id);",
+                  "    console.log(\"Access Token: \" + pm.environment.get(\"accessToken\"));",
+                  "    console.log(\"Refresh Token: \" + pm.environment.get(\"refreshToken\"));",
+                  "    console.log(\"User ID: \" + pm.environment.get(\"userId\"));",
+                  "}",
+                  "if (jsonData.requires_2fa) {",
+                  "    pm.environment.set(\"challengeToken\", jsonData.challenge_token);",
+                  "    console.log(\"2FA Challenge Token: \" + pm.environment.get(\"challengeToken\"));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"Password@123\",\n    \"captcha_id\": \"{{captchaId}}\",\n    \"captcha_code\": \"{{captchaCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Authenticates a user and returns access and refresh tokens. Requires a captcha. Update `email`, `password`, `captchaId`, and `captchaCode`."
+          },
+          "response": [
+            {
+              "name": "Login Success (No 2FA)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"Password@123\",\n    \"captcha_id\": \"{{captchaId}}\",\n    \"captcha_code\": \"{{captchaCode}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"expires_in\": 3600,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"user\": {\n        \"user_id\": 1,\n        \"email\": \"admin@example.com\",\n        \"role_key\": \"ADMIN\",\n        \"is_active\": true,\n        \"two_factor_enabled\": false,\n        \"full_name\": \"Admin User\"\n    },\n    \"two_factor_setup_required\": true,\n    \"required_question_count\": 2,\n    \"available_questions\": [\n        {\n            \"question_id\": 1,\n            \"question_text\": \"What is your mother's maiden name?\"\n        },\n        {\n            \"question_id\": 2,\n            \"question_text\": \"What was your first pet's name?\"\n        }\n    ]\n}"
+            },
+            {
+              "name": "Login Success (Requires 2FA)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"user_with_2fa@example.com\",\n    \"password\": \"Password@123\",\n    \"captcha_id\": \"{{captchaId}}\",\n    \"captcha_code\": \"{{captchaCode}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"requires_2fa\": true,\n    \"challenge_questions\": [\n        {\n            \"question_id\": 1,\n            \"question_text\": \"What is your mother's maiden name?\"\n        },\n        {\n            \"question_id\": 2,\n            \"question_text\": \"What was your first pet's name?\"\n        }\n    ],\n    \"challenge_token\": \"some-challenge-token\",\n    \"challenge_expires_in\": 300\n}"
+            },
+            {
+              "name": "Login Failed (Invalid Credentials)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"wrong_password\",\n    \"captcha_id\": \"{{captchaId}}\",\n    \"captcha_code\": \"{{captchaCode}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "login"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"code\": \"invalid_credentials\",\n    \"message\": \"invalid credentials\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.environment.set(\"accessToken\", jsonData.access_token);",
+                  "    pm.environment.set(\"refreshToken\", jsonData.refresh_token);",
+                  "    console.log(\"New Access Token: \" + pm.environment.get(\"accessToken\"));",
+                  "    console.log(\"New Refresh Token: \" + pm.environment.get(\"refreshToken\"));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refresh_token\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "Exchanges a refresh token for a new access and refresh token pair."
+          },
+          "response": [
+            {
+              "name": "Refresh Token Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"refresh_token\": \"{{refreshToken}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/refresh",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"expires_in\": 3600,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Forgot Password (Initiate Reset)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/password/forgot",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "password", "forgot"]
+            },
+            "description": "Initiates a password reset process by sending a reset email to the user. (Note: The handler `handlePasswordReset` in the code actually handles the *confirmation* of the reset with a token and new password, not the initiation. This endpoint's functionality is inferred to be the initiation step.)"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Password Reset (Confirm with Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"token\": \"reset_token_from_email\",\n    \"new_password\": \"NewSecurePassword!1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/password/reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "password", "reset"]
+            },
+            "description": "Resets a user's password using a valid reset token. This endpoint is also used for first-time password changes if `must_change_password` is true for the user."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Verify Email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-email?token=email_verification_token",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "verify-email"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "email_verification_token",
+                  "description": "The token received in the email verification link."
+                }
+              ]
+            },
+            "description": "Verifies a user's email address using a token sent to their email."
+          },
+          "response": []
+        },
+        {
+          "name": "GET 2FA Questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/2fa/questions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "2fa", "questions"]
+            },
+            "description": "Retrieves a list of active two-factor authentication security questions."
+          },
+          "response": []
+        },
+        {
+          "name": "POST 2FA Verify",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.environment.set(\"accessToken\", jsonData.access_token);",
+                  "    pm.environment.set(\"refreshToken\", jsonData.refresh_token);",
+                  "    pm.environment.set(\"userId\", jsonData.user.user_id);",
+                  "    console.log(\"Access Token: \" + pm.environment.get(\"accessToken\"));",
+                  "    console.log(\"Refresh Token: \" + pm.environment.get(\"refreshToken\"));",
+                  "    console.log(\"User ID: \" + pm.environment.get(\"userId\"));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"challenge_token\": \"{{challengeToken}}\",\n    \"answers\": [\n        {\n            \"question_id\": 1,\n            \"answer\": \"YourMotherMaidenName\"\n        },\n        {\n            \"question_id\": 2,\n            \"answer\": \"YourFirstPetName\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/2fa/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "2fa", "verify"]
+            },
+            "description": "Verifies 2FA answers for a login challenge and returns access/refresh tokens upon success. Requires `challengeToken` from a previous login attempt."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication (Authenticated User Actions)",
+      "description": "Endpoints requiring an authenticated user.",
+      "item": [
+        {
+          "name": "POST Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Logs out the current user by revoking their access and refresh tokens."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"current_password\": \"OldSecurePassword!1\",\n    \"new_password\": \"NewSecurePassword!1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "users", "change-password"]
+            },
+            "description": "Allows an authenticated user to change their password."
+          },
+          "response": []
+        },
+        {
+          "name": "POST 2FA Setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{userId}},\n    \"answers\": [\n        {\n            \"question_id\": 1,\n            \"answer\": \"YourMotherMaidenName\"\n        },\n        {\n            \"question_id\": 2,\n            \"answer\": \"YourFirstPetName\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/2fa/setup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "2fa", "setup"]
+            },
+            "description": "Sets up two-factor authentication for the current user by providing answers to security questions. Requires exactly two answers."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "Endpoints for user management.",
+      "item": [
+        {
+          "name": "PUT Update Current User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"full_name\": \"New Full Name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "me"]
+            },
+            "description": "Updates the profile of the currently authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List Users (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&limit=10&sort=email:asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 10, max 500)"
+                },
+                {
+                  "key": "sort",
+                  "value": "email:asc",
+                  "description": "Sort order (e.g., email:asc, user_id:desc, role_key:asc)"
+                }
+              ]
+            },
+            "description": "Lists all users. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Update User Role (Admin Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"role\": \"OPERATOR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/role",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{userId}}", "role"]
+            },
+            "description": "Updates the role of a specific user. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Admin Change User Password (Admin Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"new_password\": \"NewAdminPassword!1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{userId}}", "password"]
+            },
+            "description": "Allows an admin to change another user's password. Requires ADMIN role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "description": "Endpoints for managing monitoring services.",
+      "item": [
+        {
+          "name": "POST Create Service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.serviceId) {",
+                  "    pm.environment.set(\"serviceId\", jsonData.serviceId);",
+                  "    console.log(\"New Service ID: \" + pm.environment.get(\"serviceId\"));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"serviceName\": \"My Test Website\",\n    \"url\": \"https://example.com\",\n    \"isActive\": true,\n    \"checkIntervalMinutes\": 5,\n    \"group_id\": 101 // Optional: Link to an existing contact group\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/services",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services"]
+            },
+            "description": "Creates a new monitoring service. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List Services",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services?page=1&limit=10&sort=service_name:asc&service_name=Test&is_active=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 10, max 500)"
+                },
+                {
+                  "key": "sort",
+                  "value": "service_name:asc",
+                  "description": "Sort order (e.g., service_name:asc, service_id:desc, check_interval_minutes:asc)"
+                },
+                {
+                  "key": "service_name",
+                  "value": "Test",
+                  "description": "Filter by service name (case-insensitive LIKE)"
+                },
+                {
+                  "key": "is_active",
+                  "value": "true",
+                  "description": "Filter by active status (true/false)"
+                }
+              ]
+            },
+            "description": "Lists monitoring services with pagination and filtering. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Get Service by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}"]
+            },
+            "description": "Retrieves details for a specific monitoring service. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Update Service",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"service_name\": \"My Updated Website\",\n    \"is_active\": false,\n    \"check_interval_minutes\": 10,\n    \"check_config\": {\n        \"method\": \"POST\",\n        \"body\": \"{\\\"data\\\":\\\"test\\\"}\",\n        \"headers\": {\n            \"Content-Type\": \"application/json\"\n        }\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}"]
+            },
+            "description": "Updates an existing monitoring service. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Delete Service",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}"]
+            },
+            "description": "Deletes a monitoring service and all associated data. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/history?limit=10&offset=0&from=2023-10-01T00:00:00Z&to=2023-10-31T23:59:59Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "history"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of history entries to return (default 20, max 200)"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Offset for pagination (default 0)"
+                },
+                {
+                  "key": "from",
+                  "value": "2023-10-01T00:00:00Z",
+                  "description": "Start date/time for history (ISO 8601 format)"
+                },
+                {
+                  "key": "to",
+                  "value": "2023-10-31T23:59:59Z",
+                  "description": "End date/time for history (ISO 8601 format)"
+                }
+              ]
+            },
+            "description": "Retrieves the uptime check history for a specific service. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service SSL Info",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/ssl",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "ssl"]
+            },
+            "description": "Retrieves the latest SSL certificate information for a specific service. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List Service Contact Groups",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/contact-groups",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "contact-groups"]
+            },
+            "description": "Lists contact groups associated with a specific service. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Add Service Contact Group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/contact-groups/{{groupId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "contact-groups", "{{groupId}}"]
+            },
+            "description": "Links a service to a contact group. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Remove Service Contact Group",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/contact-groups/{{groupId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "contact-groups", "{{groupId}}"]
+            },
+            "description": "Unlinks a service from a contact group. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service Latency Chart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/latency-chart?start_date=2023-10-01&end_date=2023-10-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "latency-chart"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2023-10-01",
+                  "description": "Start date for the chart data (YYYY-MM-DD)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2023-10-31",
+                  "description": "End date for the chart data (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "Retrieves latency data for a service to display on a chart. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service Uptime Distribution",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/status-distribution?start_date=2023-10-01&end_date=2023-10-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "status-distribution"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2023-10-01",
+                  "description": "Start date for the distribution data (YYYY-MM-DD)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2023-10-31",
+                  "description": "End date for the distribution data (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "Retrieves the distribution of uptime statuses (UP/DOWN) for a service over a period. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/logs?page=1&limit=10&log_type=all&start_date=2023-10-01T00:00:00Z&end_date=2023-10-31T23:59:59Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "logs"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 50, max 500)"
+                },
+                {
+                  "key": "log_type",
+                  "value": "all",
+                  "description": "Filter by log type (all, uptime, ssl, notification)"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2023-10-01T00:00:00Z",
+                  "description": "Start date/time for logs (ISO 8601 format)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2023-10-31T23:59:59Z",
+                  "description": "End date/time for logs (ISO 8601 format)"
+                }
+              ]
+            },
+            "description": "Retrieves combined logs (uptime, SSL, notifications) for a specific service. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service Notification Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/notification-logs?limit=10&offset=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "notification-logs"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of logs to return (default 50)"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Offset for pagination (default 0)"
+                }
+              ]
+            },
+            "description": "Retrieves notification logs for a specific service. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service SSL History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/ssl-history?limit=10&offset=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "ssl-history"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of history entries to return (default 50)"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Offset for pagination (default 0)"
+                }
+              ]
+            },
+            "description": "Retrieves the SSL certificate history for a specific service. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List Service Incidents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/services/{{serviceId}}/incidents?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "services", "{{serviceId}}", "incidents"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 10, max 500)"
+                }
+              ]
+            },
+            "description": "Lists incidents related to a specific service. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "description": "Endpoints for managing reports.",
+      "item": [
+        {
+          "name": "POST Create Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.report_id) {",
+                  "    pm.environment.set(\"reportId\", jsonData.report_id);",
+                  "    console.log(\"New Report ID: \" + pm.environment.get(\"reportId\"));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"report_type_key\": \"SERVICE_SUMMARY\",\n    \"report_date_from\": \"2023-10-01\",\n    \"report_date_to\": \"2023-10-31\",\n    \"file_format_key\": \"PDF\",\n    \"is_scheduled\": false,\n    \"parameters\": {\n        \"service_id\": {{serviceId}}\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports"]
+            },
+            "description": "Creates a new report. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List Reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports?page=1&limit=10&sort=generated_at:desc&report_type_key=SERVICE_SUMMARY&status_key=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 10, max 500)"
+                },
+                {
+                  "key": "sort",
+                  "value": "generated_at:desc",
+                  "description": "Sort order (e.g., generated_at:desc, report_id:asc)"
+                },
+                {
+                  "key": "report_type_key",
+                  "value": "SERVICE_SUMMARY",
+                  "description": "Filter by report type key"
+                },
+                {
+                  "key": "status_key",
+                  "value": "PENDING",
+                  "description": "Filter by report status (e.g., PENDING, COMPLETED, FAILED)"
+                }
+              ]
+            },
+            "description": "Lists reports with pagination and filtering. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Get Report by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "{{reportId}}"]
+            },
+            "description": "Retrieves details for a specific report. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Delete Report",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "{{reportId}}"]
+            },
+            "description": "Deletes a report. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Send Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"contact_group_ids\": [101, 102]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "{{reportId}}", "send"]
+            },
+            "description": "Queues a report for delivery to specified contact groups. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Logs",
+      "description": "Endpoints for retrieving various types of logs.",
+      "item": [
+        {
+          "name": "GET List Uptime Check Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/logs/uptime-checks?page=1&limit=10&sort=checked_at:desc&service_id={{serviceId}}&status_key=UP&start_date=2023-10-01&end_date=2023-10-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "logs", "uptime-checks"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 50, max 500)"
+                },
+                {
+                  "key": "sort",
+                  "value": "checked_at:desc",
+                  "description": "Sort order (e.g., checked_at:desc, service_id:asc, status_key:asc)"
+                },
+                {
+                  "key": "service_id",
+                  "value": "{{serviceId}}",
+                  "description": "Filter by service ID"
+                },
+                {
+                  "key": "service_name",
+                  "value": "My Test Website",
+                  "description": "Filter by service name (case-insensitive LIKE)"
+                },
+                {
+                  "key": "status_key",
+                  "value": "UP",
+                  "description": "Filter by status key (e.g., UP, DOWN, UNKNOWN)"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2023-10-01",
+                  "description": "Start date for logs (YYYY-MM-DD)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2023-10-31",
+                  "description": "End date for logs (YYYY-MM-DD)"
+                },
+                {
+                  "key": "probe_id",
+                  "value": "1",
+                  "description": "Filter by probe ID"
+                }
+              ]
+            },
+            "description": "Lists uptime check logs with pagination and filtering. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List SSL Check Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/logs/ssl-checks?page=1&limit=10&sort=checked_at:desc&service_id={{serviceId}}&expiring_soon=true&start_date=2023-10-01&end_date=2023-10-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "logs", "ssl-checks"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 50, max 500)"
+                },
+                {
+                  "key": "sort",
+                  "value": "checked_at:desc",
+                  "description": "Sort order (e.g., checked_at:desc, service_id:asc, days_remaining:asc)"
+                },
+                {
+                  "key": "service_id",
+                  "value": "{{serviceId}}",
+                  "description": "Filter by service ID"
+                },
+                {
+                  "key": "service_name",
+                  "value": "My Test Website",
+                  "description": "Filter by service name (case-insensitive LIKE)"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2023-10-01",
+                  "description": "Start date for logs (YYYY-MM-DD)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2023-10-31",
+                  "description": "End date for logs (YYYY-MM-DD)"
+                },
+                {
+                  "key": "expiring_soon",
+                  "value": "true",
+                  "description": "Filter for certificates expiring within 30 days (true/false)"
+                }
+              ]
+            },
+            "description": "Lists SSL check logs with pagination and filtering. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List Notification Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/logs/notifications?page=1&limit=10&sort=sent_at:desc&service_id={{serviceId}}&notification_channel_key=EMAIL&status_key=SENT&recipient_email=user@example.com&start_date=2023-10-01&end_date=2023-10-31&alert_type=UPTIME_DOWN",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "logs", "notifications"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 50, max 500)"
+                },
+                {
+                  "key": "sort",
+                  "value": "sent_at:desc",
+                  "description": "Sort order (e.g., sent_at:desc, service_id:asc, notification_channel_key:asc)"
+                },
+                {
+                  "key": "service_id",
+                  "value": "{{serviceId}}",
+                  "description": "Filter by service ID"
+                },
+                {
+                  "key": "service_name",
+                  "value": "My Test Website",
+                  "description": "Filter by service name (case-insensitive LIKE)"
+                },
+                {
+                  "key": "notification_channel_key",
+                  "value": "EMAIL",
+                  "description": "Filter by channel key (e.g., EMAIL, SMS, TELEGRAM)"
+                },
+                {
+                  "key": "status_key",
+                  "value": "SENT",
+                  "description": "Filter by status key (e.g., SENT, FAILED, PENDING)"
+                },
+                {
+                  "key": "recipient_email",
+                  "value": "user@example.com",
+                  "description": "Filter by recipient email (case-insensitive LIKE)"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2023-10-01",
+                  "description": "Start date for logs (YYYY-MM-DD)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2023-10-31",
+                  "description": "End date for logs (YYYY-MM-DD)"
+                },
+                {
+                  "key": "alert_type",
+                  "value": "UPTIME_DOWN",
+                  "description": "Filter by alert type (case-insensitive LIKE message content)"
+                }
+              ]
+            },
+            "description": "Lists notification logs with pagination and filtering. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "description": "Endpoints for managing contact groups and members.",
+      "item": [
+        {
+          "name": "GET List Contact Groups",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/groups",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "groups"]
+            },
+            "description": "Lists all contact groups. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Contact Group (Admin Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.group_id) {",
+                  "    pm.environment.set(\"groupId\", jsonData.group_id);",
+                  "    console.log(\"New Group ID: \" + pm.environment.get(\"groupId\"));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"group_name\": \"My New Contact Group\",\n    \"description\": \"Group for critical alerts\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/groups",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "groups"]
+            },
+            "description": "Creates a new contact group. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List Contact Group Members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/groups/{{groupId}}/members?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "groups", "{{groupId}}", "members"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 10, max 100)"
+                }
+              ]
+            },
+            "description": "Lists members of a specific contact group. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Add Contact Group Member (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"member_name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"phone_number\": \"+15551234567\",\n    \"telegram_handle\": \"@johndoe\",\n    \"email_enabled\": true,\n    \"sms_enabled\": false,\n    \"telegram_enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/groups/{{groupId}}/members",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "groups", "{{groupId}}", "members"]
+            },
+            "description": "Adds a new member to a contact group. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Delete Contact Member (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/members/{{memberId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "members", "{{memberId}}"]
+            },
+            "description": "Deletes a member from a contact group. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Bulk Add Contact Group Members (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/your/members.csv",
+                  "description": "CSV or XLSX file containing contact group members. Columns: member_name,email,phone_number,telegram_handle,email_enabled,sms_enabled,telegram_enabled"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/groups/{{groupId}}/members/bulk",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "groups", "{{groupId}}", "members", "bulk"]
+            },
+            "description": "Bulk adds members to a contact group from a CSV or XLSX file. Requires ADMIN role. Set `Content-Type` to `text/csv` if sending raw CSV in body, or `multipart/form-data` for file upload."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Incidents",
+      "description": "Endpoints for managing incidents.",
+      "item": [
+        {
+          "name": "GET List Incidents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/incidents?page=1&limit=10&open_only=true&service_id={{serviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "incidents"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default 10, max 500)"
+                },
+                {
+                  "key": "open_only",
+                  "value": "true",
+                  "description": "Filter for unresolved incidents (true/false)"
+                },
+                {
+                  "key": "service_id",
+                  "value": "{{serviceId}}",
+                  "description": "Filter by service ID"
+                }
+              ]
+            },
+            "description": "Lists incidents with pagination and filtering. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Acknowledge Incident",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/acknowledge",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "incidents", "{{incidentId}}", "acknowledge"]
+            },
+            "description": "Acknowledges an incident, marking it as being handled. Requires ADMIN or OPERATOR role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin (Templates & Notification Logs)",
+      "description": "Endpoints for administrative tasks related to templates and notification logs.",
+      "item": [
+        {
+          "name": "POST Register User (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"newuser@example.com\",\n    \"full_name\": \"New User\",\n    \"role_key\": \"VIEWER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Registers a new user. Requires ADMIN role. Sends a verification email and sets a default password (Password@123) requiring a first-time change."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Admin List Templates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/templates",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "templates"]
+            },
+            "description": "Lists all notification templates. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Admin Update Template",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"subject\": \"Updated Subject for {{key}}\",\n    \"message_body\": \"This is the updated message body for the template {{key}}.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/templates/WELCOME_EMAIL",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "templates", "WELCOME_EMAIL"]
+            },
+            "description": "Updates an existing notification template or creates a new one if the key doesn't exist. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Admin Test Template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"template_key\": \"WELCOME_EMAIL\",\n    \"to_email\": \"test@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/templates/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "templates", "test"]
+            },
+            "description": "Tests a notification template by rendering it and optionally sending it to an email. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Admin Notification Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/notification-logs?limit=10&offset=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "notification-logs"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of logs to return (default 50)"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Offset for pagination (default 0)"
+                }
+              ]
+            },
+            "description": "Lists all notification logs across the system. Requires ADMIN role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Monitoring",
+      "description": "Endpoints for dashboard summaries and monitoring data.",
+      "item": [
+        {
+          "name": "GET Dashboard Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "status"]
+            },
+            "description": "Retrieves a summary of all active services and their current status. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Monitoring Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/monitoring/summary?period=24h",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "monitoring", "summary"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "24h",
+                  "description": "Optional: period for uptime calculation (24h, 7d, 30d)"
+                }
+              ]
+            },
+            "description": "Retrieves a summary of monitoring statistics, including total services, up/down counts, SSL expiring, and average uptime. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Monitoring Stream (SSE)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/monitoring/stream",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "monitoring", "stream"]
+            },
+            "description": "Establishes a Server-Sent Events (SSE) stream for real-time monitoring updates. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service Daily Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats/{{serviceId}}/daily?from=2023-10-01&to=2023-10-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "stats", "{{serviceId}}", "daily"],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2023-10-01",
+                  "description": "Start date for daily stats (YYYY-MM-DD)"
+                },
+                {
+                  "key": "to",
+                  "value": "2023-10-31",
+                  "description": "End date for daily stats (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "Retrieves daily uptime statistics for a specific service over a given period. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Service Uptime Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats/{{serviceId}}/uptime?start_date=2023-10-01&end_date=2023-10-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "stats", "{{serviceId}}", "uptime"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2023-10-01",
+                  "description": "Start date for uptime stats (YYYY-MM-DD)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2023-10-31",
+                  "description": "End date for uptime stats (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "Retrieves detailed uptime statistics for a specific service, including daily breakdowns and overall averages. Requires ADMIN, OPERATOR, or VIEWER role."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// This script runs before every request.",
+          "// It can be used to set common headers, generate dynamic data, etc.",
+          "",
+          "// Example: If you need a captcha for login, you might fetch it here",
+          "// Note: For simplicity, Postman's pre-request scripts are not ideal for multi-step flows like fetching captcha then logging in.",
+          "// You'll likely need to run the GET Captcha request manually first, then copy the code.",
+          "",
+          "// If you want to automatically set the Authorization header for authenticated requests:",
+          "// if (pm.environment.get(\"accessToken\")) {",
+          "//     pm.request.headers.add({ key: \"Authorization\", value: \"Bearer \" + pm.environment.get(\"accessToken\") });",
+          "// }",
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// This script runs after every request.",
+          "// It can be used to parse responses and set environment variables.",
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": "The base URL of your API (e.g., http://localhost:8080)"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string",
+      "description": "JWT Access Token for authenticated requests. Set automatically after successful login."
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string",
+      "description": "JWT Refresh Token. Set automatically after successful login."
+    },
+    {
+      "key": "captchaId",
+      "value": "",
+      "type": "string",
+      "description": "ID of the generated captcha. Set automatically after GET Captcha request."
+    },
+    {
+      "key": "captchaCode",
+      "value": "",
+      "type": "string",
+      "description": "The code from the captcha image. **MUST BE MANUALLY ENTERED** after viewing the captcha image."
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string",
+      "description": "ID of the logged-in user. Set automatically after successful login."
+    },
+    {
+      "key": "serviceId",
+      "value": "",
+      "type": "string",
+      "description": "ID of a created service. Set automatically after POST Create Service request."
+    },
+    {
+      "key": "groupId",
+      "value": "",
+      "type": "string",
+      "description": "ID of a created contact group. Set automatically after POST Create Contact Group request."
+    },
+    {
+      "key": "reportId",
+      "value": "",
+      "type": "string",
+      "description": "ID of a created report. Set automatically after POST Create Report request."
+    },
+    {
+      "key": "incidentId",
+      "value": "",
+      "type": "string",
+      "description": "ID of an incident. You might need to manually set this from a GET /api/incidents response."
+    },
+    {
+      "key": "challengeToken",
+      "value": "",
+      "type": "string",
+      "description": "Token for 2FA challenge. Set automatically after a login requiring 2FA."
+    },
+    {
+      "key": "memberId",
+      "value": "",
+      "type": "string",
+      "description": "ID of a contact group member. You might need to manually set this from a POST Add Contact Group Member response."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><configuration>
+    <appName encrypted="True">dO2yF8Z5v2rYMEeT1rVduR97A7Uz7N7NWZAeUJjbg21LO183zxz5Jz9L7T00AQ==</appName>
+    <version encrypted="True">QklhctdzAiytEQM+z+N19NREimVhwinHftTTZFVMGMIJ</version>
+    <environment encrypted="True">j0D9+QPhYZ+Ow/kv/6uZTBmcoVs5YkaMX2Xn0+sb35pOMEhMPPyU</environment>
+
+    <security>
+        <encryptedAESKey algorithm="RSA/2048-OAEP-SHA256" createdAt="2025-11-01T00:00:00Z" encrypted="True" keyId="k-2025-11-01">gcA/gIxGbaQLF/Ua/8ixkJ250mMmR3ua1qz3HeriWaCi/gc80HP+iVillRko+BUZe6LctzCu85ksv8OSdpjRLuY83wWx5HtSkTX8GVTTUjerPGf5XDLzXSvGTYuoYDuvNb8sAod1ainJMI+JEE07V9Ys9WisZu0JXVRXBtnezWzMbkSJT0fAF6jkMTUgm/w1T1IGDn2Uniy5tVMA8I8ohHaLCENE2qEL92Vio6YrzJTM7xr3JVgcDWkasj9TtAO6rspag9qcng6RkaSFra/1BdN5+AMs+j7svkrDyny7CfqNxqAP2/EqRVeq6gMVrllW9E1MJ/+6QI36j5W8+LcNHw==</encryptedAESKey>
+        <bcryptSaltKey encrypted="True">uapLQmekgIhpu4/m5cj9Nz40rpIGj+m3Za9PG1m/0CV6qslt44o=</bcryptSaltKey>
+        <databaseEncryptionKey algorithm="AES/GCM/256" encrypted="True">80rVaSrtUlVto/BjcDtzBhTGe9ZKqXYbg3Tp3oXSjYlh0+iQFU4=</databaseEncryptionKey>
+    </security>
+
+    <database>
+        <!-- postgres db url -->
+        <url encrypted="True">YGsxj3BS/XON1W0g7lDTqdEaL8dNYasUUvjDTavEWIfRHRufQ+nR02LbY14wt/Pw3VD7K1UeClT0hO1qt07/8kK2tL9ov4slojghJopS</url>
+        <name encrypted="True">vn9McCn3I4HhkwSbZyIgC1iouVQ5rb6qLsRxz/6WjsHQmBSA</name>
+        <password encrypted="True">efQvEnjsOaq0SJfsBQ0HzjUBAfr/y8GCFAfKHALscV+8BrKxJTc=</password>
+        <sslMode encrypted="True">Jm+fsMAgH9JyVeVw085VsXnawAjEhx6Lqwm+3RXKaISfb/Y=</sslMode>
+    </database>
+
+    <connectionPool>
+        <maxConnections encrypted="True">gNmKie+oK0LTRomlMtVnseAaM+ozkv7fSQFMRXCR</maxConnections>
+        <minIdleConnections encrypted="True">z7jRJ5mTy15O8kaxFG4ADQjq5VY0QNAS+f0onGI=</minIdleConnections>
+        <connectionTimeoutMs encrypted="True">gXkVh6nkHzoIwtSRbrh6q1vqOAUfRdwx6+5+G6hneNzE</connectionTimeoutMs>
+        <validationTimeoutMs encrypted="True">5A+u4U1iXmC4tJQoL9Oux87eHzNuafBY+15mehLa2ek=</validationTimeoutMs>
+        <testQuery encrypted="True">PT1I7lXbn/4HYaxrj6UxY/FkhDhOFYyBjJyxHWYk2FeB/CoD</testQuery>
+        <maxIdleTimeMs encrypted="True">o7y5Ttrwl8zYtuhu9bEUmb1892QdJRelZyDErggv9yLw+g==</maxIdleTimeMs>
+        <maxLifeMs encrypted="True">8y50pBT0N3vlcvgNkJDioVt+/pVJD886YUB85y699BhEPw8=</maxLifeMs>
+    </connectionPool>
+
+    <partitioning>
+        <preCreateMonthsAhead encrypted="True">nJ7m+JJ8uSa5JeZQOkm/g4mE0DLtMB9ebdOvbCA=</preCreateMonthsAhead>
+    </partitioning>
+
+    <retention>
+        <uptimeChecksDays encrypted="True">LRINd9Ir+1vfrqyV2y9zR9vT54pYVaAIci6S84Ix</uptimeChecksDays>
+        <sslChecksDays encrypted="True">/B02C2f9Iqt5OL0ZbuCeZHIk7H1ZowIsQvMqbJCciw==</sslChecksDays>
+        <auditRetentionDays encrypted="True">/rWbHT42b9oeLQJFIpQk18r62MW35u+WMHRJ44PAZw==</auditRetentionDays>
+    </retention>
+
+    <mvRefresh>
+        <hourlyOffsetMinutes encrypted="True">DTYA4vn3wR4zo2oEs6bIuxSwzPtl29sO0nYLYFc=</hourlyOffsetMinutes>
+        <dailyRunHour encrypted="True">EoJ2GL34YoynCCBRljbXqCK/UQGNRZ5ROHYIco0=</dailyRunHour>
+        <allowConcurrent encrypted="True">ntUO8vWAhmmhvoYGJh+z0EeAUCzSS0dT5IVo+erTWQwV</allowConcurrent>
+    </mvRefresh>
+
+    <notifications>
+        <batchSize encrypted="True">j0vlAVHnw9JaachMXT7h4KJNNS/fAAnvoeLUcDnf</batchSize>
+        <maxRetries encrypted="True">S4HV93oiBfHtYdTdjhmHalpHo2MpOA2oqhZjyFU=</maxRetries>
+        <retryBackoffMs encrypted="True">tExtWOu3CZPr8ZFiXWtfW4LjMGVM/XyBHMOdVRM29JY=</retryBackoffMs>
+    </notifications>
+
+    <jobQueue>
+        <pollingIntervalMs encrypted="True">u/A6WrCSxJI66QsXlhg4+8bh5KWbToou01P2uqLLSkA=</pollingIntervalMs>
+        <maxWorkerThreads encrypted="True">6B2z81QYOc0pLz7OdqL7iFIe/m98kU3bi4HFFuE=</maxWorkerThreads>
+    </jobQueue>
+
+    <securityPolicy>
+        <bcryptCost encrypted="True">ssNU/CapKdUFbgJNydq7sG8WA6xyaTASV8FpF31e</bcryptCost>
+        <passwordMinLength encrypted="True">fMg0PLUvR3es49zevBQdwvJ5M+93510C5oKWSUI=</passwordMinLength>
+        <accessTokenMinutes encrypted="True">0yMUqzwiCjklbM1z6528pfmN/8HwJr9KheW7bRRT</accessTokenMinutes>
+        <refreshTokenDays encrypted="True">NimH7nW7tFVmu1VxeU6btCp+YFZx6Gyl52svaLA=</refreshTokenDays>
+        <lockoutThreshold encrypted="True">W19VqZPD0FoDXiv1B14q0DZ3Pf+vLEOa5kZ3hpg=</lockoutThreshold>
+        <lockoutMinutes encrypted="True">DWJQaM6Folt9WEkD8oaHwklNypbcarZbkbGS/pV5</lockoutMinutes>
+    </securityPolicy>
+
+    <secretsCaching>
+        <maxInMemoryLifetimeSeconds encrypted="True">A2j2bGm0mpYW1xCak9je1AZsIpxEBZT1jt2aCZdwvw==</maxInMemoryLifetimeSeconds>
+    </secretsCaching>
+
+    <telemetry>
+        <logLevel encrypted="True">sX+tAeWKmdybW4He4crKsK3dhTnY/fkU9sop90WH1ho=</logLevel>
+        <sqlSlowThresholdMs encrypted="True">euCtADRrq3vpq2oFre+VmsQVCY+SkQpwwfqA/DkCck8=</sqlSlowThresholdMs>
+    </telemetry>
+
+    <backup>
+        <regularBackupEnabled encrypted="True">eohuCR/zVT4o9jupUE9T5OjM/5tBGaw2TY4Zr+hJTJk=</regularBackupEnabled>
+        <pitrEnabled encrypted="True">2S5X0YljbSmr6en5AFQyOGkMmCfOYtjd2JEr2/7rMvQ=</pitrEnabled>
+        <backupSchedule encrypted="True">x8rCFTI+RlwV+hZYLPrLPJMbcoJQT2pi2szPa0Z1NX834dbUxg==</backupSchedule>
+    </backup>
+    <smtp>
+        <host encrypted="True">xZcHQ0ikrtvlQeiuD5a8LXHDRSMp+kQZ0caQvsHg+XBZJjsuxDKpOVAa</host>
+        <port encrypted="True">Gf56mEQjO5X7ZUH5feP4BTxiojwQBDXJtOYjEu/66Q==</port>
+        <useStarttls encrypted="True">rTC92/FUBnClenFZoOS6Kd3uBM1Btd537JHyoY3J2+8=</useStarttls>
+        <useSsl encrypted="True">62bkf+y4eMC+4DQJBkr8wKR43JjQQMldPNxdGJfrVkMa</useSsl>
+        <authRequired encrypted="True">p3/Vj0N42angAlk8AXnfeJCphGj2rb2UoznZSlVYltk=</authRequired>
+        <username encrypted="True">taskkFiEPIg3vjtrh1dsqdqOSAPMjjrmJj6KTc+OrKelVkYCqwt9LBOW1InCm5omPw==</username>
+        <password encrypted="True">Q1loe1rEWneS0qyWoYOYtWxEAvMdgN/nLhlRpAP5UBNqkWRUKGr9QVxKDymnCCw=</password>
+        <fromAddress encrypted="True">dDYfzTfFmJFvRAu7XkabMyyqc+BuIYtFQqv0+M3burSx2Qw/sWMM9FWtrQBxeDH3uA==</fromAddress>
+    </smtp>
+    <metadata version="1">
+        <integrity algorithm="SHA256withRSA">
+            <signature>QC3VCLIIBxLZrZb1Wz2+3DPsbVb2Xeut8EmksoQHzVY3bLISAoPIUi88jjCYNBB/seyYLjR8DrX2QckCsrVs3/Wp4ii9DdyksD3hvDtz9N9SYM9LoKj+kR7SwIDfig5POcvkr2Ohcc5sgeBHPgwvvpG0vCXWwed9IzNssV0i4/KWZ2Bd/F2vkXVP2Bw+8G702Wk+OkTKVPuaGMsy8R7xbhU+9GSxZgSd2gX1u9tLQc1mLRc9w50t8TwaMMSrQgVgQESPOx/SMZaLBT+hb6gDmyUOlX2YyKPtRwvL2U6xRuPXkFJfFUh+evFVjNf+plXR+TEBHutz1cTvlF7g1oS1OA==</signature>
+        </integrity>
+        <generatedAt>2025-11-12T07:45:00Z</generatedAt>
+    </metadata>
+</configuration>
